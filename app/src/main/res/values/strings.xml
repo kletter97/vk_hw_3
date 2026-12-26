@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="greeting">Добрый вечер, %s</string>
+    <string name="recent">Последние презентации</string>
+    <string name="create_new">Создать новую</string>
+    <string name="create">Создать</string>
+    <string name="new_presentation">Новая презентация</string>
+    <string name="just_now">только что</string>
+    <string name="empty_presentations">Здесь пока нет презентаций</string>
+    <string name="empty_themes">Нет доступных тем</string>
+    <string name="empty_slides">В презентации нет слайдов</string>
+    <string name="not_found">Презентация не найдена</string>
+    <string name="load_error">Не удалось загрузить данные</string>
+    <string name="retry">Повторить</string>
+    <string name="export">Экспорт</string>
+    <string name="rename">Переименовать</string>
+    <string name="delete">Удалить</string>
+    <string name="cancel">Отмена</string>
+    <string name="save">Сохранить</string>
+    <string name="apply">Применить</string>
+    <string name="title_label">Название</string>
+    <string name="title_hint">Введите текст</string>
+    <string name="title_error">Введите название файла</string>
+    <string name="format_label">Формат</string>
+    <string name="export_done">Демо-экспорт: %s</string>
+    <string name="choose_theme">Выберите тему</string>
+    <string name="recent_themes">Недавние темы</string>
+    <string name="theme_sample">"# Markdown-редактор презентаций\n![[assets/image.png]]"</string>
+    <string name="selected">Выбрано</string>
+    <string name="theme">Тема</string>
+    <string name="preview">Предпросмотр</string>
+    <string name="saved_at">Сохранение: %s</string>
+    <string name="slide_number">Slide %d</string>
+    <string name="new_slide">New Slide</string>
+    <string name="editor_hint">Нажмите, чтобы начать писать...</string>
+    <string name="back">Назад</string>
+    <string name="menu">Меню</string>
+    <string name="undo">Отменить</string>
+    <string name="redo">Вернуть</string>
+    <string name="underline">Подчёркнутый</string>
+    <string name="italic">Курсив</string>
+    <string name="body_text">Обычный текст</string>
+    <string name="heading">Заголовок %d</string>
+    <string name="photo">Фото</string>
+</resources>

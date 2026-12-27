@@ -49,7 +49,13 @@ object Repository {
 
     fun update(id: Int, change: (Presentation) -> Presentation) =
         edit { list -> list.map { if (it.id == id) change(it) else it } }
+    fun theme(id: Int) = data?.themes?.find { it.id == id }
 
+    fun updateTheme(id: Int, change: (SlideTheme) -> SlideTheme) {
+        data = data?.let { current ->
+            current.copy(themes = current.themes.map { if (it.id == id) change(it) else it })
+        }
+    }
     fun delete(id: Int) = edit { list -> list.filterNot { it.id == id } }
 
     fun create(title: String, updated: String, themeId: Int): Int {

@@ -13,12 +13,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.droids.vk_hw_3.R
 import com.droids.vk_hw_3.data.Repository
+import com.droids.vk_hw_3.data.SlideTheme
 
 @Composable
 fun ThemeScreen(id: Int, onBack: () -> Unit, onCreated: (Int) -> Unit) {
     Loadable { data ->
         val current = Repository.presentation(id)?.themeId ?: data.themes.firstOrNull()?.id ?: 0
         var selected by rememberSaveable(id) { mutableStateOf(current) }
+        var renameId by rememberSaveable { mutableStateOf<Int?>(null) }
         val hasThemes = data.themes.isNotEmpty()
         val newTitle = stringResource(R.string.new_presentation)
         val justNow = stringResource(R.string.just_now)
@@ -60,6 +62,7 @@ fun ThemeScreen(id: Int, onBack: () -> Unit, onCreated: (Int) -> Unit) {
                             subtitle = justNow,
                             onClick = { selected = theme.id },
                             selected = theme.id == selected,
+                            onMore = { renameId = theme.id },
                         )
                     }
                 }
@@ -93,5 +96,27 @@ fun ThemeScreen(id: Int, onBack: () -> Unit, onCreated: (Int) -> Unit) {
                 }
             }
         }
+
+        Repository.theme(renameId ?: -1)?.let { theme ->
+            ThemeRenameSheet(theme, onDismiss = { renameId = null })
+        }
+    }
+}
+
+@Composable
+private fun ThemeRenameSheet(theme: SlideTheme, onDismiss: () -> Unit) {
+    var name by rememberSaveable(theme.id) { mutableStateOf(theme.name) }
+    KitSheet(stringResource(R.string.rename), onDismiss) {
+        KitField(name, { name = it }, error = name.isBlank())
+        DialogButtons(
+            confirm = stringResource(R.string.save),
+            onConfirm = {
+                if (name.isNotBlank()) {
+                    Repository.updateTheme(theme.id) { it.copy(name = name.trim()) }
+                    onDismiss()
+                }
+            },
+            onDismiss = onDismiss,
+        )
     }
 }

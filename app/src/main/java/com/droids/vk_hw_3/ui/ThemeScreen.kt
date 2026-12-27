@@ -5,6 +5,7 @@ import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -17,7 +18,8 @@ import com.droids.vk_hw_3.data.Repository
 fun ThemeScreen(id: Int, onBack: () -> Unit, onCreated: (Int) -> Unit) {
     Loadable { data ->
         val current = Repository.presentation(id)?.themeId ?: data.themes.firstOrNull()?.id ?: 0
-        var selected by rememberSaveable { mutableStateOf(current) }
+        var selected by rememberSaveable(id) { mutableStateOf(current) }
+        val hasThemes = data.themes.isNotEmpty()
         val newTitle = stringResource(R.string.new_presentation)
         val justNow = stringResource(R.string.just_now)
         val sample = stringResource(R.string.theme_sample)
@@ -44,7 +46,7 @@ fun ThemeScreen(id: Int, onBack: () -> Unit, onCreated: (Int) -> Unit) {
                         )
                     }
                 }
-                if (data.themes.isEmpty()) {
+                if (!hasThemes) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         Message(stringResource(R.string.empty_themes), Modifier.fillMaxWidth())
                     }
@@ -70,13 +72,24 @@ fun ThemeScreen(id: Int, onBack: () -> Unit, onCreated: (Int) -> Unit) {
                     icon = Icons.AutoMirrored.Filled.ArrowBack,
                     onClick = onBack,
                 )
-                AppButton(stringResource(R.string.apply), Modifier.fillMaxWidth(), icon = Icons.Default.Check) {
-                    if (Repository.presentation(id) == null) {
-                        onCreated(Repository.create(newTitle, justNow, selected))
-                    } else {
-                        Repository.update(id) { it.copy(themeId = selected) }
-                        onBack()
-                    }
+                KitButton(
+                    onClick = {
+                        if (Repository.presentation(id) == null) {
+                            onCreated(Repository.create(newTitle, justNow, selected))
+                        } else {
+                            Repository.update(id) { it.copy(themeId = selected) }
+                            onBack()
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().height(dimen(R.dimen.button)),
+                    kind = Kind.Primary,
+                    enabled = hasThemes,
+                ) {
+                    Spacer(Modifier.width(dimen(R.dimen.s20)))
+                    Icon(Icons.Default.Check, null, Modifier.size(dimen(R.dimen.icon)))
+                    Spacer(Modifier.width(dimen(R.dimen.s4)))
+                    KitText(stringResource(R.string.apply), MaterialTheme.typography.labelLarge, maxLines = 1)
+                    Spacer(Modifier.width(dimen(R.dimen.s20)))
                 }
             }
         }

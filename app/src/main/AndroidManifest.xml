@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:name=".SlidebookApp" android:label="@string/app_name" android:theme="@style/Slidebook">
+        <activity android:name=".Editor" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".Themes"/>
+        <activity android:name=".Preview"/>
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

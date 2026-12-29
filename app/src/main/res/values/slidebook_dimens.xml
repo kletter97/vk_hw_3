@@ -1,0 +1,3 @@
+<resources>
+    <dimen name="grid_cell_min">156dp</dimen>
+</resources>

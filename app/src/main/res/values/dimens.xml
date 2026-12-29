@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="s2">2dp</dimen>
+    <dimen name="s4">4dp</dimen>
+    <dimen name="s6">6dp</dimen>
+    <dimen name="s8">8dp</dimen>
+    <dimen name="s10">10dp</dimen>
+    <dimen name="s11">11dp</dimen>
+    <dimen name="space_m">16dp</dimen>
+    <dimen name="s20">20dp</dimen>
+    <dimen name="space_l">24dp</dimen>
+    <dimen name="s36">36dp</dimen>
+    <dimen name="s38">38dp</dimen>
+    <dimen name="s48">48dp</dimen>
+    <dimen name="border">1dp</dimen>
+    <dimen name="corner_slide">6dp</dimen>
+    <dimen name="corner_button">14dp</dimen>
+    <dimen name="corner_panel">18dp</dimen>
+    <dimen name="button">36dp</dimen>
+    <dimen name="button_dialog">33dp</dimen>
+    <dimen name="floating">44dp</dimen>
+    <dimen name="icon_chip">12dp</dimen>
+    <dimen name="icon">16dp</dimen>
+    <dimen name="icon_floating">24dp</dimen>
+    <dimen name="icon_add">48dp</dimen>
+    <dimen name="chip">20dp</dimen>
+    <dimen name="thumbnail_width">96dp</dimen>
+    <dimen name="preview_max_width">560dp</dimen>
+</resources>

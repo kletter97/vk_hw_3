@@ -20,7 +20,6 @@ data class Presentation(
     val title: String,
     val updated: String,
     val themeId: Int,
-    val favorite: Boolean,
     val markdown: String,
 )
 
@@ -60,7 +59,7 @@ object Repository {
 
     fun create(title: String, updated: String, themeId: Int): Int {
         val id = (data?.presentations?.maxOfOrNull { it.id } ?: 0) + 1
-        val new = Presentation(id, title, updated, themeId, favorite = false, markdown = "")
+        val new = Presentation(id, title, updated, themeId, markdown = "")
         edit { list -> listOf(new) + list }
         return id
     }

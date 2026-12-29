@@ -264,7 +264,7 @@ fun PreviewCard(
 
 @Composable
 private fun SelectedChip(modifier: Modifier) {
-    val white = colorResource(R.color.bg_main) // ???
+    val white = colorResource(R.color.bg_main)
     Row(
         modifier
             .height(dimen(R.dimen.chip))
@@ -322,11 +322,11 @@ fun SlideView(
                 }
             }
             if (hasImage) {
-                /* Image(
+                Image(
                     painterResource(R.drawable.slide_photo), null,
                     Modifier.weight(1f).fillMaxHeight(),
                     contentScale = ContentScale.Crop,
-                ) */
+                )
             }
         }
     }

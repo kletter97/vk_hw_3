@@ -15,7 +15,6 @@ import kotlinx.coroutines.launch
 import com.droids.vk_hw_3.data.AppData
 import com.droids.vk_hw_3.data.Repository
 import com.droids.vk_hw_3.R
-import com.droids.vk_hw_3.ui.AppButton
 
 enum class LoadState { Loading, Ready, Error }
 

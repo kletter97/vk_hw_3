@@ -143,12 +143,35 @@ internal fun drawSlide(canvas: Canvas, paragraphs: List<Paragraph>, background: 
     canvas.restore()
 }
 
+internal fun slideBackground(context: android.content.Context, theme: Int): Int {
+    val style = com.droids.vk_hw_3.data.Repository.data?.themes?.find { it.id == theme }
+    return style?.background?.let(android.graphics.Color::parseColor)
+        ?: context.getColor(R.color.bg_tertiary)
+}
+
+internal fun writePdf(resources: Resources, slides: List<String>, background: Int, output: java.io.OutputStream) {
+    val document = android.graphics.pdf.PdfDocument()
+    try {
+        for ((index, source) in slides.withIndex()) {
+            val paragraphs = slideParagraphs(source, resources)
+            val info = android.graphics.pdf.PdfDocument.PageInfo.Builder(WIDTH, HEIGHT, index + 1).create()
+            val page = document.startPage(info)
+            try {
+                drawSlide(page.canvas, paragraphs, background)
+            } finally {
+                document.finishPage(page)
+            }
+        }
+        document.writeTo(output)
+    } finally {
+        document.close()
+    }
+}
+
 @Composable
 fun Slide(source: String, theme: Int, thumbnail: Boolean = false, interactive: Boolean = false) {
     val context = LocalContext.current
-    val style = com.droids.vk_hw_3.data.Repository.data?.themes?.find { it.id == theme }
-    val background = style?.background?.let(android.graphics.Color::parseColor)
-        ?: context.getColor(R.color.bg_tertiary)
+    val background = slideBackground(context, theme)
     val paragraphs = remember(source, context) { slideParagraphs(source, context.resources) }
     val ratio = if (thumbnail) 16f/9 else if (interactive) 380f/213 else 182f/102
     val shape = if (thumbnail) RoundedCornerShape(innerRadius) else round

@@ -26,6 +26,12 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.error
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
+import com.droids.vk_hw_3.ui.splitSlides
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.platform.LocalContext
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -67,9 +73,49 @@ import androidx.compose.ui.platform.LocalContext
 @Composable
 fun Export(deck: Presentation, close: () -> Unit) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var pendingName by rememberSaveable { mutableStateOf("") }
+    var saving by remember { mutableStateOf(false) }
+    val slides = remember(deck.markdown) { splitSlides(deck.markdown) }
+    val background = slideBackground(context, deck.themeId)
+    val createPdf = rememberLauncherForActivityResult(CreateDocument("application/pdf")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        saving = true
+        scope.launch {
+            val success = withContext(Dispatchers.IO) {
+                try {
+                    val stream = context.contentResolver.openOutputStream(uri, "wt")
+                        ?: return@withContext false
+                    stream.use { writePdf(context.resources, slides, background, it) }
+                    true
+                } catch (_: java.io.IOException) {
+                    false
+                } catch (_: SecurityException) {
+                    false
+                }
+            }
+            saving = false
+            val message = if (success) context.getString(R.string.file_saved, pendingName)
+                else context.getString(R.string.pdf_error)
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            if (success) close()
+        }
+    }
+    if (saving) {
+        AlertDialog(onDismissRequest = {}, confirmButton = {},
+            text = { LinearProgressIndicator(Modifier.fillMaxWidth()) })
+        return
+    }
     NameDialog(deck.title, true, close) { filename ->
-        val message = context.getString(R.string.file_saved, filename)
-        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        if (!filename.endsWith(".pdf", ignoreCase = true)) {
+            Toast.makeText(context, context.getString(R.string.file_saved, filename), Toast.LENGTH_SHORT).show()
+            close()
+        } else if (slides.isEmpty()) {
+            Toast.makeText(context, R.string.empty_slides, Toast.LENGTH_SHORT).show()
+        } else {
+            pendingName = filename
+            createPdf.launch(filename)
+        }
     }
 }
 
@@ -119,7 +165,7 @@ private fun NameDialog(
                         filename += extension
                     }
                     save(filename)
-                    close()
+                    if (!exporting) close()
                 }
             },
             onDismiss = close,

@@ -33,6 +33,7 @@
 <string name="pdf">PDF</string>
 <string name="pptx">PPTX</string>
 <string name="file_saved">Файл %1$s сохранён</string>
+<string name="pdf_error">Не удалось сохранить PDF. Попробуйте выбрать другую папку.</string>
 <string name="md">Markdown</string>
 <string name="more">Действия</string>
 <string name="pic">Добавить изображение</string>

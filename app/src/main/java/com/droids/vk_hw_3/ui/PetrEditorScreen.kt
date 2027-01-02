@@ -26,6 +26,8 @@ import androidx.compose.ui.text.input.*
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.droids.vk_hw_3.R
 import com.droids.vk_hw_3.data.*
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.text.TextRange
 
 @Composable
 fun PetrEditorScreen(id: Int, onBack: () -> Unit, onThemes: () -> Unit, onPreview: () -> Unit) {
@@ -48,12 +50,13 @@ private fun PetrEditorContent(
     onPreview: () -> Unit,
 ) {
     val editor = viewModel { EditorViewModel(item.markdown) }
+    val editorState by editor.state.collectAsState()
     var export by rememberSaveable { mutableStateOf(false) }
     val justNow = stringResource(R.string.just_now)
     val space = dimen(R.dimen.space_m)
 
     fun save() {
-        Repository.update(item.id) { it.copy(markdown = editor.value.text, updated = justNow) }
+        Repository.update(item.id) { it.copy(markdown = editor.state.value.value.text, updated = justNow) }
         editor.markSaved()
     }
 
@@ -67,7 +70,7 @@ private fun PetrEditorContent(
                 ) {
                     KitText(item.title, MaterialTheme.typography.headlineSmall, maxLines = 1)
                     KitText(
-                        stringResource(R.string.saved_at, editor.savedAt),
+                        stringResource(R.string.saved_at, editorState.savedAt),
                         MaterialTheme.typography.labelSmall,
                         maxLines = 1,
                     )
@@ -89,7 +92,7 @@ private fun PetrEditorContent(
             }
             PetrSlidesPanel(
                 theme = data.themes.find { it.id == item.themeId },
-                slides = splitSlides(editor.value.text),
+                slides = splitSlides(editorState.value.text),
                 onSlideClick = {
                     save()
                     onPreview()
@@ -98,8 +101,8 @@ private fun PetrEditorContent(
             )
         }
         BasicTextField(
-            value = editor.value,
-            onValueChange = editor::change,
+            value = editorState.value.toTextFieldValue(),
+            onValueChange = { editor.change(it.toEditorText()) },
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
@@ -107,7 +110,7 @@ private fun PetrEditorContent(
             textStyle = MaterialTheme.typography.bodyMedium,
             visualTransformation = markdownHighlight(),
             decorationBox = { field ->
-                if (editor.value.text.isEmpty()) {
+                if (editorState.value.text.isEmpty()) {
                     Text(
                         stringResource(R.string.editor_hint),
                         color = colorResource(R.color.editor_header),
@@ -117,7 +120,7 @@ private fun PetrEditorContent(
                 field()
             },
         )
-        PetrToolbar(editor)
+        PetrToolbar(editor, editorState)
     }
 
     if (export) Repository.presentation(item.id)?.let { ExportSheet(it, onDismiss = { export = false }) }
@@ -168,7 +171,7 @@ private fun PetrSlidesPanel(theme: SlideTheme?, slides: List<String>, onSlideCli
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PetrToolbar(editor: EditorViewModel) {
+private fun PetrToolbar(editor: EditorViewModel, state: EditorVMState) {
     val small = dimen(R.dimen.s4)
     val linked = Arrangement.spacedBy(dimen(R.dimen.s2))
     val levels = listOf(
@@ -195,11 +198,11 @@ private fun PetrToolbar(editor: EditorViewModel) {
                 Row(horizontalArrangement = linked) {
                     ToolButton(
                         Icons.AutoMirrored.Filled.Undo, stringResource(R.string.undo), editor::undo,
-                        shape = linkedShape(0, 2), enabled = editor.canUndo,
+                        shape = linkedShape(0, 2), enabled = state.canUndo,
                     )
                     ToolButton(
                         Icons.AutoMirrored.Filled.Redo, stringResource(R.string.redo), editor::redo,
-                        shape = linkedShape(1, 2), enabled = editor.canRedo,
+                        shape = linkedShape(1, 2), enabled = state.canRedo,
                     )
                 }
                 ToolButton(
@@ -267,3 +270,17 @@ private fun markdownHighlight(): VisualTransformation {
         TransformedText(AnnotatedString(source.text, styles), OffsetMapping.Identity)
     }
 }
+
+private fun EditorText.toTextFieldValue() = TextFieldValue(
+    text = text,
+    selection = TextRange(selectionStart, selectionEnd),
+    composition = compositionStart?.let { TextRange(selectionStart, selectionEnd) },
+)
+
+private fun TextFieldValue.toEditorText() = EditorText(
+    text = text,
+    selectionStart = selection.start,
+    selectionEnd = selection.end,
+    compositionStart = composition?.start,
+    compositionEnd = composition?.end
+)
